@@ -1,0 +1,37 @@
+{% extends 'app_asignacion/base.html' %}
+
+{% block title %}Eliminar Agente - Sistema de Asignación{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">⚠️ Confirmar Eliminación</h1>
+    </div>
+
+    <div class="alert alert-danger">
+        <strong>¿Estás seguro que deseas eliminar este agente?</strong>
+    </div>
+
+    <div style="background: var(--gray-light); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+        <p style="margin-bottom: 0.5rem;"><strong>Nombre:</strong> {{ agente.nombre }}</p>
+        <p style="margin-bottom: 0.5rem;"><strong>Capacidad Diaria:</strong> {{ agente.capacidad_diaria }}</p>
+        <p style="margin-bottom: 0;"><strong>Estado:</strong> 
+            {% if agente.activo %}
+                <span class="badge badge-success">Activo</span>
+            {% else %}
+                <span class="badge badge-danger">Inactivo</span>
+            {% endif %}
+        </p>
+    </div>
+
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+        Esta acción no se puede deshacer. Los casos actualmente asignados a este agente quedarán sin agente asignado.
+    </p>
+
+    <form method="post" style="display: flex; gap: 1rem;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Sí, Eliminar</button>
+        <a href="{% url 'agente_list' %}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

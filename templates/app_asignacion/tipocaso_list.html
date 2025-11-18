@@ -1,0 +1,61 @@
+{% extends 'app_asignacion/base.html' %}
+
+{% block title %}Tipos de Caso - Sistema de Asignación{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">🏷️ Gestión de Tipos de Caso</h1>
+        <a href="{% url 'tipocaso_create' %}" class="btn btn-primary">+ Nuevo Tipo de Caso</a>
+    </div>
+
+    {% if tipos %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Nivel de Prioridad</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tipo in tipos %}
+                <tr>
+                    <td><strong>#{{ tipo.id }}</strong></td>
+                    <td>{{ tipo.nombre }}</td>
+                    <td>
+                        <span class="badge {% if tipo.prioridad_nivel >= 5 %}badge-danger{% elif tipo.prioridad_nivel >= 3 %}badge-warning{% else %}badge-info{% endif %}">
+                            Nivel {{ tipo.prioridad_nivel }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a href="{% url 'tipocaso_edit' tipo.pk %}" class="btn btn-primary btn-sm">Editar</a>
+                            <a href="{% url 'tipocaso_delete' tipo.pk %}" class="btn btn-danger btn-sm">Eliminar</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🏷️</div>
+        <p><strong>No hay tipos de caso registrados</strong></p>
+        <p>Comienza agregando el primer tipo de caso</p>
+        <a href="{% url 'tipocaso_create' %}" class="btn btn-primary" style="margin-top: 1rem;">+ Crear Tipo de Caso</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">ℹ️ Acerca de las Prioridades</h3>
+    <p style="color: var(--text-secondary); line-height: 1.8;">
+        El nivel de prioridad determina qué casos se asignan primero. Los niveles más altos tienen mayor prioridad.
+        Se recomienda usar una escala de 1 a 10, donde 10 es la máxima prioridad.
+    </p>
+</div>
+{% endblock %}

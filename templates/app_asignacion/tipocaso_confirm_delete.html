@@ -1,0 +1,30 @@
+{% extends 'app_asignacion/base.html' %}
+
+{% block title %}Eliminar Tipo de Caso - Sistema de Asignación{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">⚠️ Confirmar Eliminación</h1>
+    </div>
+
+    <div class="alert alert-danger">
+        <strong>¿Estás seguro que deseas eliminar este tipo de caso?</strong>
+    </div>
+
+    <div style="background: var(--gray-light); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+        <p style="margin-bottom: 0.5rem;"><strong>Nombre:</strong> {{ tipo.nombre }}</p>
+        <p style="margin-bottom: 0;"><strong>Nivel de Prioridad:</strong> {{ tipo.prioridad_nivel }}</p>
+    </div>
+
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+        Esta acción no se puede deshacer. Los casos asociados a este tipo quedarán sin tipo asignado.
+    </p>
+
+    <form method="post" style="display: flex; gap: 1rem;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Sí, Eliminar</button>
+        <a href="{% url 'tipocaso_list' %}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}
