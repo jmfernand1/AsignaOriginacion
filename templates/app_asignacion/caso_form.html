@@ -1,0 +1,97 @@
+{% extends 'app_asignacion/base.html' %}
+
+{% block title %}{{ action }} Caso - Sistema de Asignación{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">{{ action }} Caso</h1>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="id_caso" class="form-label">ID del Caso *</label>
+            <input type="text" 
+                   id="id_caso" 
+                   name="id_caso" 
+                   class="form-control" 
+                   value="{{ caso.id_caso|default:'' }}" 
+                   required
+                   placeholder="Ej: CASO-2024-001">
+            <small style="color: var(--text-secondary); font-size: 0.875rem; display: block; margin-top: 0.5rem;">
+                Identificador único del caso
+            </small>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div class="form-group">
+                <label for="fecha_ingreso" class="form-label">Fecha de Ingreso *</label>
+                <input type="date" 
+                       id="fecha_ingreso" 
+                       name="fecha_ingreso" 
+                       class="form-control" 
+                       value="{{ caso.fecha_ingreso|date:'Y-m-d'|default:'' }}" 
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="hora_ingreso" class="form-label">Hora de Ingreso *</label>
+                <input type="time" 
+                       id="hora_ingreso" 
+                       name="hora_ingreso" 
+                       class="form-control" 
+                       value="{{ caso.hora_ingreso|time:'H:i'|default:'' }}" 
+                       required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="tipo_caso" class="form-label">Tipo de Caso *</label>
+            <select id="tipo_caso" name="tipo_caso" class="form-control" required>
+                <option value="">-- Seleccionar --</option>
+                {% for tipo in tipos %}
+                    <option value="{{ tipo.id }}" {% if caso.tipo_caso.id == tipo.id %}selected{% endif %}>
+                        {{ tipo.nombre }} (Prioridad: {{ tipo.prioridad_nivel }})
+                    </option>
+                {% endfor %}
+            </select>
+            {% if not tipos %}
+                <small style="color: var(--danger); font-size: 0.875rem; display: block; margin-top: 0.5rem;">
+                    ⚠️ No hay tipos de caso disponibles. <a href="{% url 'tipocaso_create' %}" style="color: var(--blue);">Crear uno aquí</a>
+                </small>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="poliza" class="form-label">Póliza (Opcional)</label>
+            <input type="text" 
+                   id="poliza" 
+                   name="poliza" 
+                   class="form-control" 
+                   value="{{ caso.poliza|default:'' }}" 
+                   placeholder="Ej: POL-123456">
+            <small style="color: var(--text-secondary); font-size: 0.875rem; display: block; margin-top: 0.5rem;">
+                Número de póliza asociada al caso (si aplica)
+            </small>
+        </div>
+
+        {% if caso %}
+        <div class="form-group">
+            <label for="estado" class="form-label">Estado</label>
+            <select id="estado" name="estado" class="form-control">
+                <option value="pendiente" {% if caso.estado == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                <option value="asignado" {% if caso.estado == 'asignado' %}selected{% endif %}>Asignado</option>
+                <option value="cerrado" {% if caso.estado == 'cerrado' %}selected{% endif %}>Cerrado</option>
+            </select>
+        </div>
+        {% endif %}
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">💾 Guardar</button>
+            <a href="{% url 'caso_list' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

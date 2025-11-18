@@ -1,0 +1,60 @@
+{% extends 'app_asignacion/base.html' %}
+
+{% block title %}{{ action }} Agente - Sistema de Asignación{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">{{ action }} Agente</h1>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="nombre" class="form-label">Nombre del Agente *</label>
+            <input type="text" 
+                   id="nombre" 
+                   name="nombre" 
+                   class="form-control" 
+                   value="{{ agente.nombre|default:'' }}" 
+                   required
+                   placeholder="Ej: Juan Pérez">
+        </div>
+
+        <div class="form-group">
+            <label for="capacidad_diaria" class="form-label">Capacidad Diaria *</label>
+            <input type="number" 
+                   id="capacidad_diaria" 
+                   name="capacidad_diaria" 
+                   class="form-control" 
+                   value="{{ agente.capacidad_diaria|default:'' }}" 
+                   required
+                   min="1"
+                   placeholder="Número de casos que puede atender por día">
+            <small style="color: var(--text-secondary); font-size: 0.875rem; display: block; margin-top: 0.5rem;">
+                Cantidad de casos que el agente puede atender en un día
+            </small>
+        </div>
+
+        <div class="form-group">
+            <div class="form-check">
+                <input type="checkbox" 
+                       id="activo" 
+                       name="activo" 
+                       class="form-check-input"
+                       {% if agente.activo or not agente %}checked{% endif %}>
+                <label for="activo" class="form-label" style="margin-bottom: 0;">Agente Activo</label>
+            </div>
+            <small style="color: var(--text-secondary); font-size: 0.875rem; display: block; margin-top: 0.5rem;">
+                Solo los agentes activos recibirán asignaciones
+            </small>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">💾 Guardar</button>
+            <a href="{% url 'agente_list' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

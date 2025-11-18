@@ -1,90 +1,225 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Panel de Asignación</title>
-</head>
-<body style="font-family: Arial; padding: 20px;">
-    <h1>🏷 Panel de Asignación de Casos</h1>
+{% extends 'app_asignacion/base.html' %}
 
-    <button onclick="ejecutarAsignacion()" style="padding:10px 20px; font-size:16px;">
-        Ejecutar Asignación
-    </button>
+{% block title %}Panel de Asignación - Sistema de Asignación{% endblock %}
 
-    <div id="resultado" style="margin-top: 20px;"></div>
+{% block extra_css %}
+<style>
+    .spinner {
+        border: 3px solid var(--gray-light);
+        border-top: 3px solid var(--blue);
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+        margin-right: 10px;
+    }
 
-    <h2 style="margin-top:40px;">Casos Asignados</h2>
-    <div id="asignados"></div>
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
 
-    <h2 style="margin-top:40px;">Casos Pendientes</h2>
-    <div id="pendientes"></div>
+    .loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        color: var(--text-secondary);
+    }
 
-    <script>
-        function ejecutarAsignacion() {
-            fetch('/api/asignaciones/run/', {
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': getCookie('csrftoken')
+    .result-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .result-item {
+        background: linear-gradient(135deg, var(--aquamarine) 0%, var(--blue) 100%);
+        padding: 1.5rem;
+        border-radius: 12px;
+        color: white;
+        text-align: center;
+    }
+
+    .result-label {
+        font-size: 0.875rem;
+        opacity: 0.9;
+        margin-bottom: 0.5rem;
+    }
+
+    .result-value {
+        font-size: 2rem;
+        font-weight: 700;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">⚡ Panel de Asignación Automática</h1>
+        <button onclick="ejecutarAsignacion()" class="btn btn-success" id="btnEjecutar">
+            🚀 Ejecutar Asignación
+        </button>
+    </div>
+
+    <div class="alert alert-info">
+        <strong>ℹ️ Información:</strong> Este panel ejecuta el algoritmo de asignación automática que distribuye los casos pendientes 
+        entre los agentes activos según su capacidad disponible, prioridad del caso y otros criterios.
+    </div>
+
+    <div id="resultado"></div>
+</div>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="color: var(--text-primary); margin: 0;">✓ Casos Asignados</h2>
+        <span id="countAsignados" class="badge badge-success" style="font-size: 1rem; padding: 0.5rem 1rem;"></span>
+    </div>
+    <div id="asignados">
+        <div class="loading">
+            <div class="spinner"></div>
+            <span>Cargando datos...</span>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="color: var(--text-primary); margin: 0;">⏳ Casos Pendientes</h2>
+        <span id="countPendientes" class="badge badge-warning" style="font-size: 1rem; padding: 0.5rem 1rem;"></span>
+    </div>
+    <div id="pendientes">
+        <div class="loading">
+            <div class="spinner"></div>
+            <span>Cargando datos...</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    function ejecutarAsignacion() {
+        const btn = document.getElementById('btnEjecutar');
+        btn.disabled = true;
+        btn.innerHTML = '<div class="spinner" style="width: 20px; height: 20px; margin: 0;"></div> Ejecutando...';
+        
+        document.getElementById('resultado').innerHTML = `
+            <div class="loading">
+                <div class="spinner"></div>
+                <span>Ejecutando algoritmo de asignación...</span>
+            </div>
+        `;
+
+        fetch('/api/asignaciones/run/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('resultado').innerHTML = `
+                <div class="result-grid">
+                    <div class="result-item" style="background: linear-gradient(135deg, #48BB78 0%, #38a169 100%);">
+                        <div class="result-label">Casos Asignados</div>
+                        <div class="result-value">${data.total_asignados}</div>
+                    </div>
+                    <div class="result-item" style="background: linear-gradient(135deg, #ECC94B 0%, #D69E2E 100%);">
+                        <div class="result-label">Pendientes por Capacidad</div>
+                        <div class="result-value">${data.total_pendientes_capacidad}</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Total Considerados</div>
+                        <div class="result-value">${data.total_casos_considerados}</div>
+                    </div>
+                </div>
+                <div class="alert alert-success">
+                    ✓ Asignación completada exitosamente
+                </div>
+            `;
+            cargarCasos();
+            btn.disabled = false;
+            btn.innerHTML = '🚀 Ejecutar Asignación';
+        })
+        .catch(error => {
+            document.getElementById('resultado').innerHTML = `
+                <div class="alert alert-danger">
+                    ⚠️ Error al ejecutar la asignación: ${error.message}
+                </div>
+            `;
+            btn.disabled = false;
+            btn.innerHTML = '🚀 Ejecutar Asignación';
+        });
+    }
+
+    function cargarCasos() {
+        fetch('/api/casos/')
+        .then(res => res.json())
+        .then(casos => {
+            let asig = casos.filter(c => c.estado === "asignado");
+            let pend = casos.filter(c => c.estado === "pendiente");
+            
+            document.getElementById('countAsignados').textContent = asig.length + ' casos';
+            document.getElementById('countPendientes').textContent = pend.length + ' casos';
+            
+            document.getElementById("asignados").innerHTML = generarTabla(asig);
+            document.getElementById("pendientes").innerHTML = generarTabla(pend);
+        });
+    }
+
+    function generarTabla(lista) {
+        if (lista.length === 0) {
+            return `
+                <div class="empty-state" style="padding: 2rem;">
+                    <p style="color: var(--text-secondary);">No hay registros para mostrar</p>
+                </div>
+            `;
+        }
+        
+        let html = '<div class="table-container"><table>';
+        html += '<thead><tr><th>ID Caso</th><th>Tipo</th><th>Agente</th><th>Score</th><th>Fecha/Hora</th></tr></thead>';
+        html += '<tbody>';
+        lista.forEach(c => {
+            html += `
+                <tr>
+                    <td><strong>${c.id_caso}</strong></td>
+                    <td>${c.tipo_caso_nombre || '-'}</td>
+                    <td>${c.agente_nombre || '<span class="badge" style="background: #E2E8F0; color: #4A5568;">Sin asignar</span>'}</td>
+                    <td><span style="color: var(--blue); font-weight: 600;">${c.score.toFixed(2)}</span></td>
+                    <td>${formatearFechaHora(c.fecha_ingreso, c.hora_ingreso)}</td>
+                </tr>
+            `;
+        });
+        html += '</tbody></table></div>';
+        return html;
+    }
+
+    function formatearFechaHora(fecha, hora) {
+        const f = new Date(fecha);
+        return f.toLocaleDateString('es-ES') + ' ' + hora.substring(0, 5);
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
                 }
-            })
-            .then(response => response.json())
-            .then(data => {
-                document.getElementById("resultado").innerHTML = `
-                    <h3>Resultado:</h3>
-                    <p><b>Asignados:</b> ${data.total_asignados}</p>
-                    <p><b>Pendientes por capacidad:</b> ${data.total_pendientes_capacidad}</p>
-                    <p><b>Total considerados:</b> ${data.total_casos_considerados}</p>
-                `;
-                cargarCasos();
-            });
+            }
         }
+        return cookieValue;
+    }
 
-        function cargarCasos() {
-            fetch('/api/casos/')
-            .then(res => res.json())
-            .then(casos => {
-                let asig = casos.filter(c => c.estado === "asignado");
-                let pend = casos.filter(c => c.estado === "pendiente");
-                document.getElementById("asignados").innerHTML = generarTabla(asig);
-                document.getElementById("pendientes").innerHTML = generarTabla(pend);
-            });
-        }
+    // Cargar datos iniciales
+    cargarCasos();
 
-        function generarTabla(lista) {
-            if (lista.length === 0) return "<p>No hay registros.</p>";
-            let html = "<table border='1' cellpadding='6'>";
-            html += "<tr><th>ID Caso</th><th>Tipo</th><th>Agente</th><th>Score</th></tr>";
-            lista.forEach(c => {
-                html += `
-                    <tr>
-                        <td>${c.id_caso}</td>
-                        <td>${c.tipo_caso_nombre}</td>
-                        <td>${c.agente_nombre || "-"}</td>
-                        <td>${c.score.toFixed(2)}</td>
-                    </tr>
-                `;
-            });
-            html += "</table>";
-            return html;
-        }
-
-        function getCookie(name) {
-            let cookieValue = null;
-                if (document.cookie && document.cookie !== '') {
-                    const cookies = document.cookie.split(';');
-                    for (let i = 0; i < cookies.length; i++) {
-                        const cookie = cookies[i].trim();
-                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                            break;
-                        }
-                    }
-                }
-            return cookieValue;
-        }
-
-        // Cargar tabla inicial
-        cargarCasos();
-    </script>
-</body>
-</html>
+    // Auto-refresh cada 30 segundos
+    setInterval(cargarCasos, 30000);
+</script>
+{% endblock %}

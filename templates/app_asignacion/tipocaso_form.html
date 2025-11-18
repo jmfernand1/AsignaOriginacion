@@ -1,0 +1,47 @@
+{% extends 'app_asignacion/base.html' %}
+
+{% block title %}{{ action }} Tipo de Caso - Sistema de Asignación{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">{{ action }} Tipo de Caso</h1>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="nombre" class="form-label">Nombre del Tipo de Caso *</label>
+            <input type="text" 
+                   id="nombre" 
+                   name="nombre" 
+                   class="form-control" 
+                   value="{{ tipo.nombre|default:'' }}" 
+                   required
+                   placeholder="Ej: Reclamo de Facturación">
+        </div>
+
+        <div class="form-group">
+            <label for="prioridad_nivel" class="form-label">Nivel de Prioridad *</label>
+            <input type="number" 
+                   id="prioridad_nivel" 
+                   name="prioridad_nivel" 
+                   class="form-control" 
+                   value="{{ tipo.prioridad_nivel|default:'1' }}" 
+                   required
+                   min="1"
+                   max="10"
+                   placeholder="1 - 10">
+            <small style="color: var(--text-secondary); font-size: 0.875rem; display: block; margin-top: 0.5rem;">
+                Mayor número = Mayor prioridad. Escala recomendada: 1-10
+            </small>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">💾 Guardar</button>
+            <a href="{% url 'tipocaso_list' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

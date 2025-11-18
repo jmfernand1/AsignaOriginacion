@@ -1,0 +1,63 @@
+{% extends 'app_asignacion/base.html' %}
+
+{% block title %}Agentes - Sistema de Asignación{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">👥 Gestión de Agentes</h1>
+        <a href="{% url 'agente_create' %}" class="btn btn-primary">+ Nuevo Agente</a>
+    </div>
+
+    {% if agentes %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Capacidad Diaria</th>
+                    <th>Casos Asignados Hoy</th>
+                    <th>Capacidad Disponible</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for agente in agentes %}
+                <tr>
+                    <td><strong>{{ agente.nombre }}</strong></td>
+                    <td>{{ agente.capacidad_diaria }}</td>
+                    <td>{{ agente.casos_asignados_hoy }}</td>
+                    <td>
+                        <span style="color: var(--blue); font-weight: 600;">
+                            {{ agente.capacidad_disponible }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if agente.activo %}
+                            <span class="badge badge-success">✓ Activo</span>
+                        {% else %}
+                            <span class="badge badge-danger">✗ Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a href="{% url 'agente_edit' agente.pk %}" class="btn btn-primary btn-sm">Editar</a>
+                            <a href="{% url 'agente_delete' agente.pk %}" class="btn btn-danger btn-sm">Eliminar</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">👥</div>
+        <p><strong>No hay agentes registrados</strong></p>
+        <p>Comienza agregando tu primer agente</p>
+        <a href="{% url 'agente_create' %}" class="btn btn-primary" style="margin-top: 1rem;">+ Crear Agente</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

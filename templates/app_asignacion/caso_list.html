@@ -1,0 +1,90 @@
+{% extends 'app_asignacion/base.html' %}
+
+{% block title %}Casos - Sistema de Asignación{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">📝 Gestión de Casos</h1>
+        <a href="{% url 'caso_create' %}" class="btn btn-primary">+ Nuevo Caso</a>
+    </div>
+
+    <div style="margin-bottom: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="{% url 'caso_list' %}" class="btn {% if not estado_filter %}btn-primary{% else %}btn-secondary{% endif %} btn-sm">
+            Todos
+        </a>
+        <a href="?estado=pendiente" class="btn {% if estado_filter == 'pendiente' %}btn-primary{% else %}btn-secondary{% endif %} btn-sm">
+            Pendientes
+        </a>
+        <a href="?estado=asignado" class="btn {% if estado_filter == 'asignado' %}btn-primary{% else %}btn-secondary{% endif %} btn-sm">
+            Asignados
+        </a>
+        <a href="?estado=cerrado" class="btn {% if estado_filter == 'cerrado' %}btn-primary{% else %}btn-secondary{% endif %} btn-sm">
+            Cerrados
+        </a>
+    </div>
+
+    {% if casos %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Caso</th>
+                    <th>Fecha/Hora Ingreso</th>
+                    <th>Tipo</th>
+                    <th>Póliza</th>
+                    <th>Estado</th>
+                    <th>Agente</th>
+                    <th>Score</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for caso in casos %}
+                <tr>
+                    <td><strong>{{ caso.id_caso }}</strong></td>
+                    <td>{{ caso.fecha_ingreso|date:"d/m/Y" }}<br><small>{{ caso.hora_ingreso|time:"H:i" }}</small></td>
+                    <td>{{ caso.tipo_caso.nombre|default:"-" }}</td>
+                    <td>
+                        {% if caso.poliza %}
+                            <span class="badge badge-success">{{ caso.poliza }}</span>
+                        {% else %}
+                            <span class="badge" style="background: #E2E8F0; color: #4A5568;">Sin póliza</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if caso.estado == 'pendiente' %}
+                            <span class="badge badge-warning">⏳ Pendiente</span>
+                        {% elif caso.estado == 'asignado' %}
+                            <span class="badge badge-success">✓ Asignado</span>
+                        {% else %}
+                            <span class="badge badge-info">✓ Cerrado</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ caso.agente_asignado.nombre|default:"-" }}</td>
+                    <td>
+                        <span style="color: var(--blue); font-weight: 600;">
+                            {{ caso.score|floatformat:2 }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a href="{% url 'caso_edit' caso.pk %}" class="btn btn-primary btn-sm">Editar</a>
+                            <a href="{% url 'caso_delete' caso.pk %}" class="btn btn-danger btn-sm">Eliminar</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📝</div>
+        <p><strong>No hay casos registrados</strong></p>
+        <p>{% if estado_filter %}No se encontraron casos con el estado "{{ estado_filter }}"{% else %}Comienza agregando tu primer caso{% endif %}</p>
+        <a href="{% url 'caso_create' %}" class="btn btn-primary" style="margin-top: 1rem;">+ Crear Caso</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

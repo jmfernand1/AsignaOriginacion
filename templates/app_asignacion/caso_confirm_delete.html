@@ -1,0 +1,43 @@
+{% extends 'app_asignacion/base.html' %}
+
+{% block title %}Eliminar Caso - Sistema de Asignación{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">⚠️ Confirmar Eliminación</h1>
+    </div>
+
+    <div class="alert alert-danger">
+        <strong>¿Estás seguro que deseas eliminar este caso?</strong>
+    </div>
+
+    <div style="background: var(--gray-light); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+        <p style="margin-bottom: 0.5rem;"><strong>ID Caso:</strong> {{ caso.id_caso }}</p>
+        <p style="margin-bottom: 0.5rem;"><strong>Tipo:</strong> {{ caso.tipo_caso.nombre|default:"-" }}</p>
+        <p style="margin-bottom: 0.5rem;"><strong>Fecha de Ingreso:</strong> {{ caso.fecha_ingreso|date:"d/m/Y" }} {{ caso.hora_ingreso|time:"H:i" }}</p>
+        <p style="margin-bottom: 0.5rem;"><strong>Estado:</strong> 
+            {% if caso.estado == 'pendiente' %}
+                <span class="badge badge-warning">Pendiente</span>
+            {% elif caso.estado == 'asignado' %}
+                <span class="badge badge-success">Asignado</span>
+            {% else %}
+                <span class="badge badge-info">Cerrado</span>
+            {% endif %}
+        </p>
+        {% if caso.agente_asignado %}
+        <p style="margin-bottom: 0;"><strong>Agente:</strong> {{ caso.agente_asignado.nombre }}</p>
+        {% endif %}
+    </div>
+
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+        Esta acción no se puede deshacer. Se eliminará toda la información del caso.
+    </p>
+
+    <form method="post" style="display: flex; gap: 1rem;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Sí, Eliminar</button>
+        <a href="{% url 'caso_list' %}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}
