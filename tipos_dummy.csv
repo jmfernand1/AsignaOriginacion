@@ -1,0 +1,5 @@
+id,nombre,prioridad_nivel
+1,fraude,3
+2,reclamo_critico,3
+3,reclamo,2
+4,ajuste_admin,1

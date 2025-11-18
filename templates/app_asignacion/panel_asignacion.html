@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Asignación</title>
+</head>
+<body style="font-family: Arial; padding: 20px;">
+    <h1>🏷 Panel de Asignación de Casos</h1>
+
+    <button onclick="ejecutarAsignacion()" style="padding:10px 20px; font-size:16px;">
+        Ejecutar Asignación
+    </button>
+
+    <div id="resultado" style="margin-top: 20px;"></div>
+
+    <h2 style="margin-top:40px;">Casos Asignados</h2>
+    <div id="asignados"></div>
+
+    <h2 style="margin-top:40px;">Casos Pendientes</h2>
+    <div id="pendientes"></div>
+
+    <script>
+        function ejecutarAsignacion() {
+            fetch('/api/asignaciones/run/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("resultado").innerHTML = `
+                    <h3>Resultado:</h3>
+                    <p><b>Asignados:</b> ${data.total_asignados}</p>
+                    <p><b>Pendientes por capacidad:</b> ${data.total_pendientes_capacidad}</p>
+                    <p><b>Total considerados:</b> ${data.total_casos_considerados}</p>
+                `;
+                cargarCasos();
+            });
+        }
+
+        function cargarCasos() {
+            fetch('/api/casos/')
+            .then(res => res.json())
+            .then(casos => {
+                let asig = casos.filter(c => c.estado === "asignado");
+                let pend = casos.filter(c => c.estado === "pendiente");
+                document.getElementById("asignados").innerHTML = generarTabla(asig);
+                document.getElementById("pendientes").innerHTML = generarTabla(pend);
+            });
+        }
+
+        function generarTabla(lista) {
+            if (lista.length === 0) return "<p>No hay registros.</p>";
+            let html = "<table border='1' cellpadding='6'>";
+            html += "<tr><th>ID Caso</th><th>Tipo</th><th>Agente</th><th>Score</th></tr>";
+            lista.forEach(c => {
+                html += `
+                    <tr>
+                        <td>${c.id_caso}</td>
+                        <td>${c.tipo_caso_nombre}</td>
+                        <td>${c.agente_nombre || "-"}</td>
+                        <td>${c.score.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+            html += "</table>";
+            return html;
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+            return cookieValue;
+        }
+
+        // Cargar tabla inicial
+        cargarCasos();
+    </script>
+</body>
+</html>
