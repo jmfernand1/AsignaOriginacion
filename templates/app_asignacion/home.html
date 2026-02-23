@@ -1,71 +1,114 @@
 {% extends 'app_asignacion/base.html' %}
 
-{% block title %}Inicio - Sistema de Asignación{% endblock %}
+{% block title %}Inicio - Sistema de Asignacion{% endblock %}
+{% block nav_home %}active{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Resumen general del sistema de asignacion{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div class="card-header">
-        <h1 class="card-title">Dashboard - Sistema de Asignación de Casos</h1>
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Agentes Activos</p>
+        <p class="text-3xl font-bold text-gray-900 mt-2">{{ total_agentes }}</p>
+        <p class="text-xs text-gray-400 mt-1">disponibles para asignacion</p>
     </div>
-    
-    <div class="stats-grid">
-        <div class="stat-card aqua">
-            <span class="stat-label">Agentes Activos</span>
-            <span class="stat-value">{{ total_agentes }}</span>
-        </div>
-        
-        <div class="stat-card blue">
-            <span class="stat-label">Total Casos</span>
-            <span class="stat-value">{{ total_casos }}</span>
-        </div>
-        
-        <div class="stat-card">
-            <span class="stat-label">Casos Pendientes</span>
-            <span class="stat-value" style="color: #ECC94B;">{{ casos_pendientes }}</span>
-        </div>
-        
-        <div class="stat-card">
-            <span class="stat-label">Casos Asignados</span>
-            <span class="stat-value" style="color: #48BB78;">{{ casos_asignados }}</span>
-        </div>
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Total Casos</p>
+        <p class="text-3xl font-bold text-gray-900 mt-2">{{ total_casos }}</p>
+        <p class="text-xs text-gray-400 mt-1">registrados en el sistema</p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Pendientes</p>
+        <p class="text-3xl font-bold text-amber-600 mt-2">{{ casos_pendientes }}</p>
+        <p class="text-xs text-gray-400 mt-1">esperando asignacion</p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Asignados</p>
+        <p class="text-3xl font-bold text-green-600 mt-2">{{ casos_asignados }}</p>
+        <p class="text-xs text-gray-400 mt-1">en gestion activa</p>
     </div>
 </div>
 
-<div class="card">
-    <h2 style="margin-bottom: 1.5rem; color: var(--text-primary);">Acciones Rápidas</h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
-        <div style="background: linear-gradient(135deg, var(--aquamarine) 0%, var(--blue) 100%); padding: 2rem; border-radius: 12px; color: white;">
-            <h3 style="margin-bottom: 1rem; font-size: 1.5rem;">👥 Gestionar Agentes</h3>
-            <p style="margin-bottom: 1.5rem; opacity: 0.9;">Administra los agentes disponibles para la asignación de casos.</p>
-            <a href="{% url 'agente_list' %}" class="btn btn-secondary" style="background: white; color: var(--blue);">Ver Agentes</a>
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-8">
+    <a href="{% url 'agente_list' %}" class="group bg-white rounded-xl border border-gray-200 p-6 hover:border-gray-300 hover:shadow-sm transition-all">
+        <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center group-hover:bg-gray-200 transition-colors">
+                <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </div>
+            <h3 class="text-sm font-semibold text-gray-900">Gestionar Agentes</h3>
         </div>
-        
-        <div style="background: linear-gradient(135deg, var(--blue) 0%, var(--dark-blue) 100%); padding: 2rem; border-radius: 12px; color: white;">
-            <h3 style="margin-bottom: 1rem; font-size: 1.5rem;">📝 Gestionar Casos</h3>
-            <p style="margin-bottom: 1.5rem; opacity: 0.9;">Crea, edita y visualiza los casos del sistema.</p>
-            <a href="{% url 'caso_list' %}" class="btn btn-secondary" style="background: white; color: var(--dark-blue);">Ver Casos</a>
+        <p class="text-sm text-gray-500">Administre los agentes disponibles para la asignacion de casos.</p>
+    </a>
+
+    <a href="{% url 'caso_list' %}" class="group bg-white rounded-xl border border-gray-200 p-6 hover:border-gray-300 hover:shadow-sm transition-all">
+        <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center group-hover:bg-gray-200 transition-colors">
+                <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </div>
+            <h3 class="text-sm font-semibold text-gray-900">Gestionar Casos</h3>
         </div>
-        
-        <div style="background: linear-gradient(135deg, var(--dark-aquamarine) 0%, var(--aquamarine) 100%); padding: 2rem; border-radius: 12px; color: white;">
-            <h3 style="margin-bottom: 1rem; font-size: 1.5rem;">🏷️ Tipos de Caso</h3>
-            <p style="margin-bottom: 1.5rem; opacity: 0.9;">Configura los diferentes tipos de casos y sus prioridades.</p>
-            <a href="{% url 'tipocaso_list' %}" class="btn btn-secondary" style="background: white; color: var(--dark-aquamarine);">Ver Tipos</a>
+        <p class="text-sm text-gray-500">Cree, edite y visualice los casos del sistema.</p>
+    </a>
+
+    <a href="{% url 'panel_asignacion' %}" class="group bg-white rounded-xl border border-gray-200 p-6 hover:border-gray-300 hover:shadow-sm transition-all">
+        <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center group-hover:bg-gray-200 transition-colors">
+                <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <h3 class="text-sm font-semibold text-gray-900">Ejecutar Asignacion</h3>
         </div>
-        
-        <div style="background: linear-gradient(135deg, #48BB78 0%, #38a169 100%); padding: 2rem; border-radius: 12px; color: white;">
-            <h3 style="margin-bottom: 1rem; font-size: 1.5rem;">⚡ Ejecutar Asignación</h3>
-            <p style="margin-bottom: 1.5rem; opacity: 0.9;">Accede al panel para ejecutar la asignación automática.</p>
-            <a href="{% url 'panel_asignacion' %}" class="btn btn-secondary" style="background: white; color: #38a169;">Ir al Panel</a>
+        <p class="text-sm text-gray-500">Acceda al panel para ejecutar la asignacion automatica.</p>
+    </a>
+
+    <a href="{% url 'escaneo_upload' %}" class="group bg-white rounded-xl border border-gray-200 p-6 hover:border-gray-300 hover:shadow-sm transition-all">
+        <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center group-hover:bg-gray-200 transition-colors">
+                <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            </div>
+            <h3 class="text-sm font-semibold text-gray-900">Escanear Archivo</h3>
         </div>
-    </div>
+        <p class="text-sm text-gray-500">Cargue un CSV o Excel para escanear sus variables.</p>
+    </a>
+
+    <a href="{% url 'configuracion_pesos_list' %}" class="group bg-white rounded-xl border border-gray-200 p-6 hover:border-gray-300 hover:shadow-sm transition-all">
+        <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center group-hover:bg-gray-200 transition-colors">
+                <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+            </div>
+            <h3 class="text-sm font-semibold text-gray-900">Ponderacion</h3>
+        </div>
+        <p class="text-sm text-gray-500">Configure los pesos de las variables para la asignacion.</p>
+    </a>
+
+    <a href="{% url 'tipocaso_list' %}" class="group bg-white rounded-xl border border-gray-200 p-6 hover:border-gray-300 hover:shadow-sm transition-all">
+        <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center group-hover:bg-gray-200 transition-colors">
+                <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+            </div>
+            <h3 class="text-sm font-semibold text-gray-900">Tipos de Caso</h3>
+        </div>
+        <p class="text-sm text-gray-500">Configure los diferentes tipos de casos y sus prioridades.</p>
+    </a>
 </div>
 
-<div class="card">
-    <h2 style="margin-bottom: 1rem; color: var(--text-primary);">Acerca del Sistema</h2>
-    <p style="color: var(--text-secondary); line-height: 1.8;">
-        Este sistema automatiza la asignación de casos a agentes basándose en múltiples criterios como 
-        la capacidad disponible, prioridad del tipo de caso, antigüedad y otros factores. 
-        El algoritmo busca optimizar la distribución de trabajo entre los agentes activos.
-    </p>
+{% if ultima_ejecucion %}
+<div class="bg-white rounded-xl border border-gray-200 p-6">
+    <h3 class="text-sm font-semibold text-gray-900 mb-3">Ultima ejecucion de asignacion</h3>
+    <div class="grid grid-cols-3 gap-4 text-center">
+        <div>
+            <p class="text-2xl font-bold text-gray-900">{{ ultima_ejecucion.total_asignados }}</p>
+            <p class="text-xs text-gray-500 mt-1">Asignados</p>
+        </div>
+        <div>
+            <p class="text-2xl font-bold text-gray-900">{{ ultima_ejecucion.total_pendientes_capacidad }}</p>
+            <p class="text-xs text-gray-500 mt-1">Pendientes</p>
+        </div>
+        <div>
+            <p class="text-2xl font-bold text-gray-900">{{ ultima_ejecucion.total_casos_considerados }}</p>
+            <p class="text-xs text-gray-500 mt-1">Considerados</p>
+        </div>
+    </div>
+    <p class="text-xs text-gray-400 mt-4">{{ ultima_ejecucion.ejecutado_en|date:"d/m/Y H:i" }}</p>
 </div>
+{% endif %}
 {% endblock %}

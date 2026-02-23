@@ -1,43 +1,49 @@
 {% extends 'app_asignacion/base.html' %}
 
-{% block title %}Eliminar Caso - Sistema de Asignación{% endblock %}
+{% block title %}Eliminar Caso - Sistema de Asignacion{% endblock %}
+{% block nav_casos %}active{% endblock %}
+{% block page_title %}Eliminar Caso{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div class="card-header">
-        <h1 class="card-title">⚠️ Confirmar Eliminación</h1>
-    </div>
+<div class="max-w-lg">
+    <div class="bg-white rounded-xl border border-gray-200 p-6">
+        <div class="flex items-center gap-3 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 mb-5">
+            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
+            <span>Esta accion no se puede deshacer</span>
+        </div>
 
-    <div class="alert alert-danger">
-        <strong>¿Estás seguro que deseas eliminar este caso?</strong>
-    </div>
-
-    <div style="background: var(--gray-light); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
-        <p style="margin-bottom: 0.5rem;"><strong>ID Caso:</strong> {{ caso.id_caso }}</p>
-        <p style="margin-bottom: 0.5rem;"><strong>Tipo:</strong> {{ caso.tipo_caso.nombre|default:"-" }}</p>
-        <p style="margin-bottom: 0.5rem;"><strong>Fecha de Ingreso:</strong> {{ caso.fecha_ingreso|date:"d/m/Y" }} {{ caso.hora_ingreso|time:"H:i" }}</p>
-        <p style="margin-bottom: 0.5rem;"><strong>Estado:</strong> 
-            {% if caso.estado == 'pendiente' %}
-                <span class="badge badge-warning">Pendiente</span>
-            {% elif caso.estado == 'asignado' %}
-                <span class="badge badge-success">Asignado</span>
-            {% else %}
-                <span class="badge badge-info">Cerrado</span>
+        <div class="bg-gray-50 rounded-lg p-4 mb-5 space-y-2">
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-500">ID Caso</span>
+                <span class="font-medium text-gray-900">{{ caso.id_caso }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Tipo</span>
+                <span class="font-medium text-gray-900">{{ caso.tipo_caso.nombre|default:"-" }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Fecha ingreso</span>
+                <span class="font-medium text-gray-900">{{ caso.fecha_ingreso|date:"d/m/Y" }} {{ caso.hora_ingreso|time:"H:i" }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Estado</span>
+                <span class="font-medium {% if caso.estado == 'pendiente' %}text-amber-600{% elif caso.estado == 'asignado' %}text-green-600{% else %}text-blue-600{% endif %}">
+                    {{ caso.get_estado_display }}
+                </span>
+            </div>
+            {% if caso.agente_asignado %}
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Agente</span>
+                <span class="font-medium text-gray-900">{{ caso.agente_asignado.nombre }}</span>
+            </div>
             {% endif %}
-        </p>
-        {% if caso.agente_asignado %}
-        <p style="margin-bottom: 0;"><strong>Agente:</strong> {{ caso.agente_asignado.nombre }}</p>
-        {% endif %}
+        </div>
+
+        <form method="post" class="flex items-center gap-3">
+            {% csrf_token %}
+            <button type="submit" class="px-5 py-2.5 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors">Eliminar</button>
+            <a href="{% url 'caso_list' %}" class="px-5 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">Cancelar</a>
+        </form>
     </div>
-
-    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
-        Esta acción no se puede deshacer. Se eliminará toda la información del caso.
-    </p>
-
-    <form method="post" style="display: flex; gap: 1rem;">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-danger">Sí, Eliminar</button>
-        <a href="{% url 'caso_list' %}" class="btn btn-secondary">Cancelar</a>
-    </form>
 </div>
 {% endblock %}

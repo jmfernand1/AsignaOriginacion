@@ -6,7 +6,7 @@ class TipoCasoSerializer(serializers.ModelSerializer):
         model=TipoCaso; fields="__all__"
 
 class AgenteSerializer(serializers.ModelSerializer):
-    capacidad_disponible=serializers.IntegerField(read_only=True, source="capacidad disponible")
+    capacidad_disponible=serializers.IntegerField(read_only=True)
 
     class Meta: 
         model=Agente; fields=["id","nombre","capacidad_diaria","casos_asignados_hoy","activo","capacidad_disponible"]

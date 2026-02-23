@@ -1,0 +1,30 @@
+{% if casos %}
+<div class="overflow-x-auto">
+    <table class="w-full text-sm">
+        <thead>
+            <tr class="border-b border-gray-200">
+                <th class="text-left px-5 py-2.5 text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                <th class="text-left px-5 py-2.5 text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
+                <th class="text-left px-5 py-2.5 text-xs font-medium text-gray-500 uppercase tracking-wider">Agente</th>
+                <th class="text-left px-5 py-2.5 text-xs font-medium text-gray-500 uppercase tracking-wider">Score</th>
+                <th class="text-left px-5 py-2.5 text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            {% for caso in casos %}
+            <tr class="hover:bg-gray-50 transition-colors">
+                <td class="px-5 py-2.5 font-medium text-gray-900 text-xs">{{ caso.id_caso }}</td>
+                <td class="px-5 py-2.5 text-gray-600 text-xs">{{ caso.tipo_caso.nombre|default:"-" }}</td>
+                <td class="px-5 py-2.5 text-gray-600 text-xs">{{ caso.agente_asignado.nombre|default:"-" }}</td>
+                <td class="px-5 py-2.5 font-mono text-xs font-medium text-gray-700">{{ caso.score|floatformat:1 }}</td>
+                <td class="px-5 py-2.5 text-gray-500 text-xs">{{ caso.fecha_ingreso|date:"d/m" }} {{ caso.hora_ingreso|time:"H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="text-center py-8 text-gray-400">
+    <p class="text-sm">No hay registros</p>
+</div>
+{% endif %}

@@ -1,0 +1,79 @@
+{% extends 'app_asignacion/base.html' %}
+
+{% block title %}Resultado del Escaneo - Sistema de Asignacion{% endblock %}
+{% block nav_escaneo %}active{% endblock %}
+{% block page_title %}Resultado del Escaneo{% endblock %}
+{% block page_subtitle %}{{ archivo.nombre_archivo }}{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'crear_configuracion_desde_archivo' archivo.pk %}" class="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+    Crear Configuracion de Pesos
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Registros</p>
+        <p class="text-2xl font-bold text-gray-900 mt-1">{{ archivo.num_registros|default:"0" }}</p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Variables</p>
+        <p class="text-2xl font-bold text-gray-900 mt-1">{{ archivo.num_variables|default:"0" }}</p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Fecha de Carga</p>
+        <p class="text-sm font-medium text-gray-900 mt-2">{{ archivo.fecha_carga|date:"d/m/Y H:i" }}</p>
+    </div>
+</div>
+
+<div class="bg-white rounded-xl border border-gray-200">
+    <div class="px-5 py-4 border-b border-gray-200">
+        <h3 class="text-sm font-semibold text-gray-900">Variables Detectadas</h3>
+        <p class="text-xs text-gray-500 mt-1">Estructura del archivo analizado</p>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-gray-200">
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Variable</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo de Dato</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Valores Unicos</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">% Nulos</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Min</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Max</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Ejemplo</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for var in variables %}
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-5 py-3.5 text-gray-400">{{ forloop.counter }}</td>
+                    <td class="px-5 py-3.5 font-medium text-gray-900 font-mono text-xs">{{ var.nombre }}</td>
+                    <td class="px-5 py-3.5">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
+                            {% if var.tipo_dato == 'numerico' %}bg-blue-50 text-blue-700
+                            {% elif var.tipo_dato == 'fecha' %}bg-purple-50 text-purple-700
+                            {% elif var.tipo_dato == 'booleano' %}bg-green-50 text-green-700
+                            {% else %}bg-gray-100 text-gray-600{% endif %}">
+                            {{ var.get_tipo_dato_display }}
+                        </span>
+                    </td>
+                    <td class="px-5 py-3.5 text-gray-600">{{ var.valores_unicos }}</td>
+                    <td class="px-5 py-3.5">
+                        <span class="{% if var.nulos_porcentaje > 30 %}text-red-600 font-medium{% elif var.nulos_porcentaje > 0 %}text-amber-600{% else %}text-gray-500{% endif %}">
+                            {{ var.nulos_porcentaje|floatformat:1 }}%
+                        </span>
+                    </td>
+                    <td class="px-5 py-3.5 text-gray-600 text-xs">{{ var.min_valor|truncatechars:20|default:"-" }}</td>
+                    <td class="px-5 py-3.5 text-gray-600 text-xs">{{ var.max_valor|truncatechars:20|default:"-" }}</td>
+                    <td class="px-5 py-3.5 text-gray-500 text-xs font-mono">{{ var.ejemplo_valores|truncatechars:40|default:"-" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+<div class="animate-fade-in grid grid-cols-3 gap-4 mb-4">
+    <div class="bg-green-50 border border-green-200 rounded-xl p-4 text-center">
+        <p class="text-2xl font-bold text-green-700">{{ ejecucion.total_asignados }}</p>
+        <p class="text-xs text-green-600 mt-1">Asignados</p>
+    </div>
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center">
+        <p class="text-2xl font-bold text-amber-700">{{ ejecucion.total_pendientes_capacidad }}</p>
+        <p class="text-xs text-amber-600 mt-1">Pendientes</p>
+    </div>
+    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 text-center">
+        <p class="text-2xl font-bold text-gray-700">{{ ejecucion.total_casos_considerados }}</p>
+        <p class="text-xs text-gray-500 mt-1">Considerados</p>
+    </div>
+</div>
+<div class="animate-fade-in flex items-center gap-2 px-4 py-3 rounded-lg bg-green-50 border border-green-200 text-sm text-green-700">
+    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+    Asignacion completada exitosamente
+</div>
+<script>
+    htmx.trigger('#tabla-asignados', 'htmx:load');
+    htmx.trigger('#tabla-pendientes', 'htmx:load');
+    document.getElementById('tabla-asignados').dispatchEvent(new Event('load'));
+    document.getElementById('tabla-pendientes').dispatchEvent(new Event('load'));
+    setTimeout(function() {
+        htmx.ajax('GET', '{% url "panel_casos_partial" %}?estado=asignado', {target: '#tabla-asignados', swap: 'innerHTML'});
+        htmx.ajax('GET', '{% url "panel_casos_partial" %}?estado=pendiente', {target: '#tabla-pendientes', swap: 'innerHTML'});
+    }, 500);
+</script>

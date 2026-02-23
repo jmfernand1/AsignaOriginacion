@@ -1,37 +1,45 @@
 {% extends 'app_asignacion/base.html' %}
 
-{% block title %}Eliminar Agente - Sistema de Asignación{% endblock %}
+{% block title %}Eliminar Agente - Sistema de Asignacion{% endblock %}
+{% block nav_agentes %}active{% endblock %}
+{% block page_title %}Eliminar Agente{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div class="card-header">
-        <h1 class="card-title">⚠️ Confirmar Eliminación</h1>
+<div class="max-w-lg">
+    <div class="bg-white rounded-xl border border-gray-200 p-6">
+        <div class="flex items-center gap-3 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 mb-5">
+            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
+            <span>Esta accion no se puede deshacer</span>
+        </div>
+
+        <div class="bg-gray-50 rounded-lg p-4 mb-5 space-y-2">
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Nombre</span>
+                <span class="font-medium text-gray-900">{{ agente.nombre }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Capacidad diaria</span>
+                <span class="font-medium text-gray-900">{{ agente.capacidad_diaria }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Estado</span>
+                <span class="font-medium {% if agente.activo %}text-green-600{% else %}text-gray-500{% endif %}">
+                    {% if agente.activo %}Activo{% else %}Inactivo{% endif %}
+                </span>
+            </div>
+        </div>
+
+        <p class="text-sm text-gray-500 mb-5">Los casos actualmente asignados a este agente quedaran sin agente.</p>
+
+        <form method="post" class="flex items-center gap-3">
+            {% csrf_token %}
+            <button type="submit" class="px-5 py-2.5 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors">
+                Eliminar
+            </button>
+            <a href="{% url 'agente_list' %}" class="px-5 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                Cancelar
+            </a>
+        </form>
     </div>
-
-    <div class="alert alert-danger">
-        <strong>¿Estás seguro que deseas eliminar este agente?</strong>
-    </div>
-
-    <div style="background: var(--gray-light); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
-        <p style="margin-bottom: 0.5rem;"><strong>Nombre:</strong> {{ agente.nombre }}</p>
-        <p style="margin-bottom: 0.5rem;"><strong>Capacidad Diaria:</strong> {{ agente.capacidad_diaria }}</p>
-        <p style="margin-bottom: 0;"><strong>Estado:</strong> 
-            {% if agente.activo %}
-                <span class="badge badge-success">Activo</span>
-            {% else %}
-                <span class="badge badge-danger">Inactivo</span>
-            {% endif %}
-        </p>
-    </div>
-
-    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
-        Esta acción no se puede deshacer. Los casos actualmente asignados a este agente quedarán sin agente asignado.
-    </p>
-
-    <form method="post" style="display: flex; gap: 1rem;">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-danger">Sí, Eliminar</button>
-        <a href="{% url 'agente_list' %}" class="btn btn-secondary">Cancelar</a>
-    </form>
 </div>
 {% endblock %}
