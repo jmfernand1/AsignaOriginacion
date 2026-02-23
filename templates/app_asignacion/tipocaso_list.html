@@ -1,39 +1,46 @@
 {% extends 'app_asignacion/base.html' %}
 
-{% block title %}Tipos de Caso - Sistema de Asignación{% endblock %}
+{% block title %}Tipos de Caso - Sistema de Asignacion{% endblock %}
+{% block nav_tipos %}active{% endblock %}
+{% block page_title %}Tipos de Caso{% endblock %}
+{% block page_subtitle %}Configuracion de tipos y prioridades{% endblock %}
+{% block page_actions %}
+<a href="{% url 'tipocaso_create' %}" class="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+    Nuevo Tipo
+</a>
+{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div class="card-header">
-        <h1 class="card-title">🏷️ Gestión de Tipos de Caso</h1>
-        <a href="{% url 'tipocaso_create' %}" class="btn btn-primary">+ Nuevo Tipo de Caso</a>
-    </div>
-
+<div class="bg-white rounded-xl border border-gray-200">
     {% if tipos %}
-    <div class="table-container">
-        <table>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
             <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Nombre</th>
-                    <th>Nivel de Prioridad</th>
-                    <th>Acciones</th>
+                <tr class="border-b border-gray-200">
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Prioridad</th>
+                    <th class="text-right px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-gray-100">
                 {% for tipo in tipos %}
-                <tr>
-                    <td><strong>#{{ tipo.id }}</strong></td>
-                    <td>{{ tipo.nombre }}</td>
-                    <td>
-                        <span class="badge {% if tipo.prioridad_nivel >= 5 %}badge-danger{% elif tipo.prioridad_nivel >= 3 %}badge-warning{% else %}badge-info{% endif %}">
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-5 py-3.5 text-gray-500">#{{ tipo.id }}</td>
+                    <td class="px-5 py-3.5 font-medium text-gray-900">{{ tipo.nombre }}</td>
+                    <td class="px-5 py-3.5">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                            {% if tipo.prioridad_nivel >= 5 %}bg-red-50 text-red-700
+                            {% elif tipo.prioridad_nivel >= 3 %}bg-amber-50 text-amber-700
+                            {% else %}bg-gray-100 text-gray-600{% endif %}">
                             Nivel {{ tipo.prioridad_nivel }}
                         </span>
                     </td>
-                    <td>
-                        <div class="actions">
-                            <a href="{% url 'tipocaso_edit' tipo.pk %}" class="btn btn-primary btn-sm">Editar</a>
-                            <a href="{% url 'tipocaso_delete' tipo.pk %}" class="btn btn-danger btn-sm">Eliminar</a>
+                    <td class="px-5 py-3.5 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <a href="{% url 'tipocaso_edit' tipo.pk %}" class="px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">Editar</a>
+                            <a href="{% url 'tipocaso_delete' tipo.pk %}" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-colors">Eliminar</a>
                         </div>
                     </td>
                 </tr>
@@ -42,20 +49,22 @@
         </table>
     </div>
     {% else %}
-    <div class="empty-state">
-        <div class="empty-state-icon">🏷️</div>
-        <p><strong>No hay tipos de caso registrados</strong></p>
-        <p>Comienza agregando el primer tipo de caso</p>
-        <a href="{% url 'tipocaso_create' %}" class="btn btn-primary" style="margin-top: 1rem;">+ Crear Tipo de Caso</a>
+    <div class="text-center py-12 px-6">
+        <svg class="w-12 h-12 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+        <p class="text-sm font-medium text-gray-900">No hay tipos de caso registrados</p>
+        <p class="text-sm text-gray-500 mt-1">Comience agregando el primer tipo de caso</p>
+        <a href="{% url 'tipocaso_create' %}" class="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Crear Tipo
+        </a>
     </div>
     {% endif %}
 </div>
 
-<div class="card">
-    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">ℹ️ Acerca de las Prioridades</h3>
-    <p style="color: var(--text-secondary); line-height: 1.8;">
-        El nivel de prioridad determina qué casos se asignan primero. Los niveles más altos tienen mayor prioridad.
-        Se recomienda usar una escala de 1 a 10, donde 10 es la máxima prioridad.
+<div class="mt-4 bg-white rounded-xl border border-gray-200 p-5">
+    <p class="text-sm text-gray-500">
+        <span class="font-medium text-gray-700">Acerca de las prioridades:</span>
+        El nivel de prioridad determina que casos se asignan primero. Los niveles mas altos tienen mayor prioridad. Escala recomendada: 1-10.
     </p>
 </div>
 {% endblock %}

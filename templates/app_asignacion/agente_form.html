@@ -1,60 +1,47 @@
 {% extends 'app_asignacion/base.html' %}
 
-{% block title %}{{ action }} Agente - Sistema de Asignación{% endblock %}
+{% block title %}{{ action }} Agente - Sistema de Asignacion{% endblock %}
+{% block nav_agentes %}active{% endblock %}
+{% block page_title %}{{ action }} Agente{% endblock %}
+{% block page_subtitle %}{% if action == 'Crear' %}Registrar un nuevo agente{% else %}Modificar informacion del agente{% endif %}{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div class="card-header">
-        <h1 class="card-title">{{ action }} Agente</h1>
-    </div>
-
-    <form method="post">
-        {% csrf_token %}
-        
-        <div class="form-group">
-            <label for="nombre" class="form-label">Nombre del Agente *</label>
-            <input type="text" 
-                   id="nombre" 
-                   name="nombre" 
-                   class="form-control" 
-                   value="{{ agente.nombre|default:'' }}" 
-                   required
-                   placeholder="Ej: Juan Pérez">
-        </div>
-
-        <div class="form-group">
-            <label for="capacidad_diaria" class="form-label">Capacidad Diaria *</label>
-            <input type="number" 
-                   id="capacidad_diaria" 
-                   name="capacidad_diaria" 
-                   class="form-control" 
-                   value="{{ agente.capacidad_diaria|default:'' }}" 
-                   required
-                   min="1"
-                   placeholder="Número de casos que puede atender por día">
-            <small style="color: var(--text-secondary); font-size: 0.875rem; display: block; margin-top: 0.5rem;">
-                Cantidad de casos que el agente puede atender en un día
-            </small>
-        </div>
-
-        <div class="form-group">
-            <div class="form-check">
-                <input type="checkbox" 
-                       id="activo" 
-                       name="activo" 
-                       class="form-check-input"
-                       {% if agente.activo or not agente %}checked{% endif %}>
-                <label for="activo" class="form-label" style="margin-bottom: 0;">Agente Activo</label>
+<div class="max-w-lg">
+    <div class="bg-white rounded-xl border border-gray-200 p-6">
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+            <div>
+                <label for="nombre" class="block text-sm font-medium text-gray-700 mb-1.5">Nombre del agente</label>
+                <input type="text" id="nombre" name="nombre" required
+                    value="{{ agente.nombre|default:'' }}"
+                    class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-gray-900 outline-none transition-shadow"
+                    placeholder="Ej: Juan Perez">
             </div>
-            <small style="color: var(--text-secondary); font-size: 0.875rem; display: block; margin-top: 0.5rem;">
-                Solo los agentes activos recibirán asignaciones
-            </small>
-        </div>
+            <div>
+                <label for="capacidad_diaria" class="block text-sm font-medium text-gray-700 mb-1.5">Capacidad diaria</label>
+                <input type="number" id="capacidad_diaria" name="capacidad_diaria" required min="1"
+                    value="{{ agente.capacidad_diaria|default:'' }}"
+                    class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-gray-900 outline-none transition-shadow"
+                    placeholder="Numero de casos por dia">
+                <p class="mt-1.5 text-xs text-gray-400">Cantidad de casos que el agente puede atender en un dia</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <input type="checkbox" id="activo" name="activo"
+                    class="w-4 h-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900"
+                    {% if agente.activo or not agente %}checked{% endif %}>
+                <label for="activo" class="text-sm text-gray-700">Agente activo</label>
+            </div>
+            <p class="text-xs text-gray-400 -mt-3">Solo los agentes activos recibiran asignaciones</p>
 
-        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
-            <button type="submit" class="btn btn-primary">💾 Guardar</button>
-            <a href="{% url 'agente_list' %}" class="btn btn-secondary">Cancelar</a>
-        </div>
-    </form>
+            <div class="flex items-center gap-3 pt-4 border-t border-gray-100">
+                <button type="submit" class="px-5 py-2.5 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">
+                    Guardar
+                </button>
+                <a href="{% url 'agente_list' %}" class="px-5 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
 </div>
 {% endblock %}

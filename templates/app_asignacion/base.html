@@ -1,465 +1,192 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Sistema de Asignación{% endblock %}</title>
+    <title>{% block title %}Sistema de Asignacion{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --aquamarine: #7FFFD4;
-            --dark-aquamarine: #40E0D0;
-            --blue: #4A90E2;
-            --dark-blue: #2E5C8A;
-            --light-bg: #F8FFFE;
-            --white: #FFFFFF;
-            --gray-light: #E8F4F8;
-            --gray-medium: #B0C4D1;
-            --gray-dark: #4A5568;
-            --text-primary: #2D3748;
-            --text-secondary: #718096;
-            --success: #48BB78;
-            --warning: #ECC94B;
-            --danger: #F56565;
-            --shadow: rgba(74, 144, 226, 0.1);
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, var(--light-bg) 0%, #E8F9F6 100%);
-            color: var(--text-primary);
-            line-height: 1.6;
-            min-height: 100vh;
-        }
-
-        /* Navbar */
-        .navbar {
-            background: linear-gradient(135deg, var(--dark-aquamarine) 0%, var(--blue) 100%);
-            box-shadow: 0 2px 10px var(--shadow);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-
-        .nav-container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            height: 70px;
-        }
-
-        .nav-brand {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--white);
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .nav-menu {
-            display: flex;
-            gap: 0.5rem;
-            list-style: none;
-        }
-
-        .nav-link {
-            color: var(--white);
-            text-decoration: none;
-            padding: 0.75rem 1.25rem;
-            border-radius: 8px;
-            transition: all 0.3s ease;
-            font-weight: 500;
-            font-size: 0.95rem;
-        }
-
-        .nav-link:hover {
-            background: rgba(255, 255, 255, 0.15);
-            transform: translateY(-2px);
-        }
-
-        .nav-link.active {
-            background: rgba(255, 255, 255, 0.25);
-        }
-
-        /* Container */
-        .container {
-            max-width: 1400px;
-            margin: 2rem auto;
-            padding: 0 2rem;
-        }
-
-        /* Cards */
-        .card {
-            background: var(--white);
-            border-radius: 12px;
-            padding: 2rem;
-            box-shadow: 0 4px 20px var(--shadow);
-            margin-bottom: 2rem;
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
-            padding-bottom: 1rem;
-            border-bottom: 2px solid var(--gray-light);
-        }
-
-        .card-title {
-            font-size: 1.75rem;
-            color: var(--text-primary);
-            font-weight: 600;
-        }
-
-        /* Buttons */
-        .btn {
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-            transition: all 0.3s ease;
-            text-align: center;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--dark-aquamarine) 0%, var(--blue) 100%);
-            color: var(--white);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.3);
-        }
-
-        .btn-success {
-            background: var(--success);
-            color: var(--white);
-        }
-
-        .btn-success:hover {
-            background: #38a169;
-            transform: translateY(-2px);
-        }
-
-        .btn-danger {
-            background: var(--danger);
-            color: var(--white);
-        }
-
-        .btn-danger:hover {
-            background: #e53e3e;
-        }
-
-        .btn-secondary {
-            background: var(--gray-medium);
-            color: var(--white);
-        }
-
-        .btn-secondary:hover {
-            background: var(--gray-dark);
-        }
-
-        .btn-sm {
-            padding: 0.5rem 1rem;
-            font-size: 0.875rem;
-        }
-
-        /* Tables */
-        .table-container {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-            font-size: 0.95rem;
-        }
-
-        thead {
-            background: linear-gradient(135deg, var(--aquamarine) 0%, var(--blue) 100%);
-            color: var(--white);
-        }
-
-        th {
-            padding: 1rem;
-            text-align: left;
-            font-weight: 600;
-            text-transform: uppercase;
-            font-size: 0.875rem;
-            letter-spacing: 0.5px;
-        }
-
-        th:first-child {
-            border-radius: 8px 0 0 0;
-        }
-
-        th:last-child {
-            border-radius: 0 8px 0 0;
-        }
-
-        td {
-            padding: 1rem;
-            border-bottom: 1px solid var(--gray-light);
-        }
-
-        tbody tr {
-            transition: all 0.2s ease;
-        }
-
-        tbody tr:hover {
-            background: var(--gray-light);
-        }
-
-        tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        /* Forms */
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
-
-        .form-label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 0.75rem;
-            border: 2px solid var(--gray-light);
-            border-radius: 8px;
-            font-size: 1rem;
-            transition: all 0.3s ease;
-            background: var(--white);
-        }
-
-        .form-control:focus {
-            outline: none;
-            border-color: var(--blue);
-            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
-        }
-
-        .form-check {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .form-check-input {
-            width: 20px;
-            height: 20px;
-            cursor: pointer;
-        }
-
-        /* Badges */
-        .badge {
-            padding: 0.4rem 0.8rem;
-            border-radius: 20px;
-            font-size: 0.875rem;
-            font-weight: 600;
-            display: inline-block;
-        }
-
-        .badge-success {
-            background: #C6F6D5;
-            color: #22543D;
-        }
-
-        .badge-warning {
-            background: #FEFCBF;
-            color: #744210;
-        }
-
-        .badge-danger {
-            background: #FED7D7;
-            color: #742A2A;
-        }
-
-        .badge-info {
-            background: #BEE3F8;
-            color: #2C5282;
-        }
-
-        /* Alerts */
-        .alert {
-            padding: 1rem 1.5rem;
-            border-radius: 8px;
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .alert-success {
-            background: #C6F6D5;
-            color: #22543D;
-            border-left: 4px solid var(--success);
-        }
-
-        .alert-danger {
-            background: #FED7D7;
-            color: #742A2A;
-            border-left: 4px solid var(--danger);
-        }
-
-        .alert-info {
-            background: #BEE3F8;
-            color: #2C5282;
-            border-left: 4px solid var(--blue);
-        }
-
-        /* Dashboard Stats */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .stat-card {
-            background: var(--white);
-            padding: 1.5rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px var(--shadow);
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            transition: all 0.3s ease;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 30px var(--shadow);
-        }
-
-        .stat-label {
-            font-size: 0.875rem;
-            color: var(--text-secondary);
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .stat-value {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: var(--text-primary);
-        }
-
-        .stat-card.aqua .stat-value {
-            color: var(--dark-aquamarine);
-        }
-
-        .stat-card.blue .stat-value {
-            color: var(--blue);
-        }
-
-        /* Actions */
-        .actions {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
-
-        /* Empty State */
-        .empty-state {
-            text-align: center;
-            padding: 3rem;
-            color: var(--text-secondary);
-        }
-
-        .empty-state-icon {
-            font-size: 4rem;
-            margin-bottom: 1rem;
-            opacity: 0.5;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .nav-container {
-                flex-direction: column;
-                height: auto;
-                padding: 1rem;
-            }
-
-            .nav-menu {
-                flex-direction: column;
-                width: 100%;
-            }
-
-            .nav-link {
-                text-align: center;
-            }
-
-            .card-header {
-                flex-direction: column;
-                gap: 1rem;
-                align-items: flex-start;
-            }
-
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .container {
-                padding: 0 1rem;
-            }
-        }
+        [x-cloak] { display: none !important; }
+        .htmx-indicator { display: none; }
+        .htmx-request .htmx-indicator { display: inline-flex; }
+        .htmx-request.htmx-indicator { display: inline-flex; }
+        @keyframes fade-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fade-in 0.2s ease-out; }
+        .sidebar-link.active { background-color: #f1f5f9; color: #0f172a; font-weight: 600; }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
-<body>
-    <!-- Navbar -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <a href="{% url 'home' %}" class="nav-brand">
-                📋 Sistema de Asignación
+<body class="h-full bg-gray-50 text-gray-800 antialiased" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+
+<div class="flex h-full min-h-screen">
+    <!-- Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col w-64 bg-white border-r border-gray-200 fixed inset-y-0 z-30">
+        <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
+            <div class="w-8 h-8 rounded-lg bg-brand-800 flex items-center justify-center">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            </div>
+            <div>
+                <h1 class="text-sm font-bold text-brand-900 leading-tight">Asignador</h1>
+                <p class="text-xs text-gray-400">Sistema de casos</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+            <a href="{% url 'home' %}" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-sm text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors {% block nav_home %}{% endblock %}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                Inicio
             </a>
-            <ul class="nav-menu">
-                <li><a href="{% url 'home' %}" class="nav-link">Inicio</a></li>
-                <li><a href="{% url 'agente_list' %}" class="nav-link">Agentes</a></li>
-                <li><a href="{% url 'tipocaso_list' %}" class="nav-link">Tipos de Caso</a></li>
-                <li><a href="{% url 'caso_list' %}" class="nav-link">Casos</a></li>
-                <li><a href="{% url 'panel_asignacion' %}" class="nav-link">Panel Asignación</a></li>
-            </ul>
+            <a href="{% url 'agente_list' %}" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-sm text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors {% block nav_agentes %}{% endblock %}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                Agentes
+            </a>
+            <a href="{% url 'tipocaso_list' %}" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-sm text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors {% block nav_tipos %}{% endblock %}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                Tipos de Caso
+            </a>
+            <a href="{% url 'caso_list' %}" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-sm text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors {% block nav_casos %}{% endblock %}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                Casos
+            </a>
+            <a href="{% url 'panel_asignacion' %}" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-sm text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors {% block nav_panel %}{% endblock %}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                Panel Asignacion
+            </a>
+
+            <div class="pt-4 mt-4 border-t border-gray-100">
+                <p class="px-3 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">Escaneo</p>
+                <a href="{% url 'escaneo_upload' %}" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-sm text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors {% block nav_escaneo %}{% endblock %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                    Cargar Archivo
+                </a>
+                <a href="{% url 'escaneo_list' %}" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-sm text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors {% block nav_escaneo_list %}{% endblock %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Archivos Escaneados
+                </a>
+                <a href="{% url 'configuracion_pesos_list' %}" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-sm text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors {% block nav_pesos %}{% endblock %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                    Ponderacion
+                </a>
+            </div>
+        </nav>
+
+        {% if equipo %}
+        <div class="px-4 py-3 border-t border-gray-100">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-7 h-7 rounded-full bg-brand-100 flex items-center justify-center flex-shrink-0">
+                        <span class="text-xs font-semibold text-brand-700">{{ equipo.nombre|first|upper }}</span>
+                    </div>
+                    <span class="text-sm text-gray-700 truncate">{{ equipo.nombre }}</span>
+                </div>
+                <a href="{% url 'equipo_logout' %}" class="text-gray-400 hover:text-red-500 transition-colors" title="Cerrar sesion">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                </a>
+            </div>
         </div>
-    </nav>
+        {% endif %}
+    </aside>
 
-    <!-- Messages -->
-    {% if messages %}
-    <div class="container">
-        {% for message in messages %}
-        <div class="alert alert-{% if message.tags %}{{ message.tags }}{% endif %}">
-            {{ message }}
+    <!-- Mobile header -->
+    <div class="lg:hidden fixed top-0 left-0 right-0 z-30 bg-white border-b border-gray-200">
+        <div class="flex items-center justify-between px-4 py-3">
+            <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-brand-800 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                </div>
+                <span class="text-sm font-bold text-brand-900">Asignador</span>
+            </div>
+            <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="p-2 rounded-lg hover:bg-gray-100">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
         </div>
-        {% endfor %}
+        <div id="mobile-menu" class="hidden border-t border-gray-100 bg-white pb-3">
+            <nav class="px-3 py-2 space-y-1">
+                <a href="{% url 'home' %}" class="block px-3 py-2 text-sm text-gray-600 rounded-lg hover:bg-gray-50">Inicio</a>
+                <a href="{% url 'agente_list' %}" class="block px-3 py-2 text-sm text-gray-600 rounded-lg hover:bg-gray-50">Agentes</a>
+                <a href="{% url 'tipocaso_list' %}" class="block px-3 py-2 text-sm text-gray-600 rounded-lg hover:bg-gray-50">Tipos de Caso</a>
+                <a href="{% url 'caso_list' %}" class="block px-3 py-2 text-sm text-gray-600 rounded-lg hover:bg-gray-50">Casos</a>
+                <a href="{% url 'panel_asignacion' %}" class="block px-3 py-2 text-sm text-gray-600 rounded-lg hover:bg-gray-50">Panel Asignacion</a>
+                <a href="{% url 'escaneo_upload' %}" class="block px-3 py-2 text-sm text-gray-600 rounded-lg hover:bg-gray-50">Cargar Archivo</a>
+                <a href="{% url 'escaneo_list' %}" class="block px-3 py-2 text-sm text-gray-600 rounded-lg hover:bg-gray-50">Archivos Escaneados</a>
+                <a href="{% url 'configuracion_pesos_list' %}" class="block px-3 py-2 text-sm text-gray-600 rounded-lg hover:bg-gray-50">Ponderacion</a>
+                {% if equipo %}
+                <div class="border-t border-gray-100 pt-2 mt-2">
+                    <div class="flex items-center justify-between px-3">
+                        <span class="text-sm text-gray-500">{{ equipo.nombre }}</span>
+                        <a href="{% url 'equipo_logout' %}" class="text-xs text-red-500">Salir</a>
+                    </div>
+                </div>
+                {% endif %}
+            </nav>
+        </div>
     </div>
-    {% endif %}
 
-    <!-- Main Content -->
-    <div class="container">
-        {% block content %}{% endblock %}
-    </div>
+    <!-- Main content -->
+    <main class="flex-1 lg:ml-64 pt-14 lg:pt-0">
+        <!-- Top bar -->
+        <header class="hidden lg:flex items-center justify-between px-8 py-4 bg-white border-b border-gray-200">
+            <div>
+                <h2 class="text-lg font-semibold text-gray-900">{% block page_title %}Dashboard{% endblock %}</h2>
+                <p class="text-sm text-gray-500">{% block page_subtitle %}{% endblock %}</p>
+            </div>
+            <div class="flex items-center gap-4">
+                {% block page_actions %}{% endblock %}
+            </div>
+        </header>
 
-    {% block extra_js %}{% endblock %}
+        <!-- Messages -->
+        {% if messages %}
+        <div class="px-6 lg:px-8 pt-4">
+            {% for message in messages %}
+            <div class="animate-fade-in mb-3 flex items-center gap-3 px-4 py-3 rounded-lg text-sm
+                {% if message.tags == 'success' %}bg-green-50 text-green-800 border border-green-200
+                {% elif message.tags == 'error' %}bg-red-50 text-red-800 border border-red-200
+                {% elif message.tags == 'warning' %}bg-amber-50 text-amber-800 border border-amber-200
+                {% else %}bg-blue-50 text-blue-800 border border-blue-200{% endif %}">
+                {% if message.tags == 'success' %}
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                {% elif message.tags == 'error' %}
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                {% else %}
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                {% endif %}
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Page content -->
+        <div class="px-6 lg:px-8 py-6">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</div>
+
+{% block extra_js %}{% endblock %}
 </body>
 </html>

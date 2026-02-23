@@ -1,0 +1,84 @@
+{% extends 'app_asignacion/base.html' %}
+
+{% block title %}Ponderacion - Sistema de Asignacion{% endblock %}
+{% block nav_pesos %}active{% endblock %}
+{% block page_title %}Configuracion de Pesos{% endblock %}
+{% block page_subtitle %}Gestione las configuraciones de ponderacion para la asignacion{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-xl border border-gray-200">
+    {% if configuraciones %}
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-gray-200">
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Archivo</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Pesos Base</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                    <th class="text-right px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for config in configuraciones %}
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-5 py-3.5 font-medium text-gray-900">{{ config.nombre }}</td>
+                    <td class="px-5 py-3.5 text-gray-600 text-xs">{{ config.archivo.nombre_archivo|default:"-" }}</td>
+                    <td class="px-5 py-3.5">
+                        {% if config.activa %}
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-50 text-green-700">
+                            <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                            Activa
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500">
+                            <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                            Inactiva
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-5 py-3.5 text-xs text-gray-500 font-mono">
+                        V:{{ config.peso_vencido|floatformat:0 }}
+                        F:{{ config.peso_finmes_poliza|floatformat:0 }}
+                        T:{{ config.peso_tipo_caso|floatformat:0 }}
+                        A:{{ config.peso_antiguedad_hora|floatformat:0 }}
+                    </td>
+                    <td class="px-5 py-3.5 text-gray-500 text-xs">{{ config.creado_en|date:"d/m/Y" }}</td>
+                    <td class="px-5 py-3.5 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <a href="{% url 'configuracion_pesos_edit' config.pk %}" class="px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">Editar Pesos</a>
+                            {% if not config.activa %}
+                            <form method="post" action="{% url 'configuracion_pesos_activar' config.pk %}" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="px-3 py-1.5 text-xs font-medium text-green-700 bg-green-50 rounded-lg hover:bg-green-100 transition-colors">Activar</button>
+                            </form>
+                            {% endif %}
+                            <a href="{% url 'configuracion_pesos_delete' config.pk %}" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-colors">Eliminar</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-12 px-6">
+        <svg class="w-12 h-12 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+        <p class="text-sm font-medium text-gray-900">No hay configuraciones de pesos</p>
+        <p class="text-sm text-gray-500 mt-1">Escanee un archivo primero para crear una configuracion</p>
+        <a href="{% url 'escaneo_upload' %}" class="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">
+            Escanear Archivo
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="mt-4 bg-white rounded-xl border border-gray-200 p-5">
+    <p class="text-sm text-gray-500">
+        <span class="font-medium text-gray-700">Codigos de pesos base:</span>
+        V = Peso Vencido, F = Peso Fin de Mes + Poliza, T = Peso Tipo de Caso, A = Peso Antiguedad por Hora.
+        Solo una configuracion puede estar activa a la vez por equipo.
+    </p>
+</div>
+{% endblock %}

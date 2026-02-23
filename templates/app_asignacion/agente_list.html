@@ -1,49 +1,57 @@
 {% extends 'app_asignacion/base.html' %}
 
-{% block title %}Agentes - Sistema de Asignación{% endblock %}
+{% block title %}Agentes - Sistema de Asignacion{% endblock %}
+{% block nav_agentes %}active{% endblock %}
+{% block page_title %}Agentes{% endblock %}
+{% block page_subtitle %}Gestion de agentes del equipo{% endblock %}
+{% block page_actions %}
+<a href="{% url 'agente_create' %}" class="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+    Nuevo Agente
+</a>
+{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div class="card-header">
-        <h1 class="card-title">👥 Gestión de Agentes</h1>
-        <a href="{% url 'agente_create' %}" class="btn btn-primary">+ Nuevo Agente</a>
-    </div>
-
+<div class="bg-white rounded-xl border border-gray-200">
     {% if agentes %}
-    <div class="table-container">
-        <table>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
             <thead>
-                <tr>
-                    <th>Nombre</th>
-                    <th>Capacidad Diaria</th>
-                    <th>Casos Asignados Hoy</th>
-                    <th>Capacidad Disponible</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
+                <tr class="border-b border-gray-200">
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Cap. Diaria</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Asignados Hoy</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Disponible</th>
+                    <th class="text-left px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                    <th class="text-right px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-gray-100">
                 {% for agente in agentes %}
-                <tr>
-                    <td><strong>{{ agente.nombre }}</strong></td>
-                    <td>{{ agente.capacidad_diaria }}</td>
-                    <td>{{ agente.casos_asignados_hoy }}</td>
-                    <td>
-                        <span style="color: var(--blue); font-weight: 600;">
-                            {{ agente.capacidad_disponible }}
-                        </span>
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-5 py-3.5 font-medium text-gray-900">{{ agente.nombre }}</td>
+                    <td class="px-5 py-3.5 text-gray-600">{{ agente.capacidad_diaria }}</td>
+                    <td class="px-5 py-3.5 text-gray-600">{{ agente.casos_asignados_hoy }}</td>
+                    <td class="px-5 py-3.5">
+                        <span class="font-semibold text-gray-900">{{ agente.capacidad_disponible }}</span>
                     </td>
-                    <td>
+                    <td class="px-5 py-3.5">
                         {% if agente.activo %}
-                            <span class="badge badge-success">✓ Activo</span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-50 text-green-700">
+                            <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                            Activo
+                        </span>
                         {% else %}
-                            <span class="badge badge-danger">✗ Inactivo</span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500">
+                            <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                            Inactivo
+                        </span>
                         {% endif %}
                     </td>
-                    <td>
-                        <div class="actions">
-                            <a href="{% url 'agente_edit' agente.pk %}" class="btn btn-primary btn-sm">Editar</a>
-                            <a href="{% url 'agente_delete' agente.pk %}" class="btn btn-danger btn-sm">Eliminar</a>
+                    <td class="px-5 py-3.5 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <a href="{% url 'agente_edit' agente.pk %}" class="px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">Editar</a>
+                            <a href="{% url 'agente_delete' agente.pk %}" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-colors">Eliminar</a>
                         </div>
                     </td>
                 </tr>
@@ -52,11 +60,14 @@
         </table>
     </div>
     {% else %}
-    <div class="empty-state">
-        <div class="empty-state-icon">👥</div>
-        <p><strong>No hay agentes registrados</strong></p>
-        <p>Comienza agregando tu primer agente</p>
-        <a href="{% url 'agente_create' %}" class="btn btn-primary" style="margin-top: 1rem;">+ Crear Agente</a>
+    <div class="text-center py-12 px-6">
+        <svg class="w-12 h-12 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <p class="text-sm font-medium text-gray-900">No hay agentes registrados</p>
+        <p class="text-sm text-gray-500 mt-1">Comience agregando su primer agente</p>
+        <a href="{% url 'agente_create' %}" class="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Crear Agente
+        </a>
     </div>
     {% endif %}
 </div>
